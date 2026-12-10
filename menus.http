@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอาหารทั้งหมด (แบ่งหน้า) — คาดหวังรหัส 200
+GET {{host}}/menus?page=1&limit=4
+
+### 2. กรองตามร้านค้าและราคาสูงสุดพร้อมกัน — คาดหวังรหัส 200
+GET {{host}}/menus?shop=เจ๊นกเส้นเล็ก&maxPrice=45
+
+### 3. ค้นหาจากชื่ออาหารและชื่อร้าน — คาดหวังรหัส 200
+GET {{host}}/menus/search?q=ป้าแจ๋ว
+
+### 4. อ่านข้อมูลอาหารรายรายการ (รหัส 1) — คาดหวังรหัส 200
+GET {{host}}/menus/1
+
+### 5. เพิ่มเมนูอาหารใหม่ — คาดหวังรหัส 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ผัดไทยกุ้งสด",
+  "shop": "ครัวป้าแจ๋ว",
+  "category": "noodle",
+  "price": 65,
+  "spicyLevel": 1
+}
+
+### 6. แก้ไขราคาและระดับความเผ็ดของเมนูรหัส 1 — คาดหวังรหัส 200
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 55,
+  "spicyLevel": 4
+}
+
+### 7. ลบเมนูรหัส 11 — คาดหวังรหัส 204
+DELETE {{host}}/menus/11
+
+### 8. [ข้อมูลผิด 1] ส่ง maxPrice ติดลบ — คาดหวังรหัส 400
+GET {{host}}/menus?maxPrice=-10
+
+### 9. [ข้อมูลผิด 2] ส่ง spicyLevel เกิน 5 — คาดหวังรหัส 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "พริกนรก",
+  "shop": "ครัวป้าแจ๋ว",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 10
+}
+
+### 10. [ข้อมูลผิด 3] ค้นหาเมนูรหัสที่ไม่มีในระบบ — คาดหวังรหัส 404
+GET {{host}}/menus/99

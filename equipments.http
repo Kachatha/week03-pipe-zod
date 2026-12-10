@@ -1,0 +1,54 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอุปกรณ์ทั้งหมด (แบ่งหน้า) — คาดหวังรหัส 200
+GET {{host}}/equipments?page=1&limit=4
+
+### 2. กรองอุปกรณ์ตาม type และ status พร้อมกัน — คาดหวังรหัส 200
+GET {{host}}/equipments?type=laptop&status=available
+
+### 3. ค้นหาอุปกรณ์จากชื่อ (ไม่แยกตัวพิมพ์เล็ก-ใหญ่) — คาดหวังรหัส 200
+GET {{host}}/equipments/search?q=sensor
+
+### 4. อ่านข้อมูลอุปกรณ์รายตัว (รหัส 1) — คาดหวังรหัส 200
+GET {{host}}/equipments/1
+
+### 5. เพิ่มอุปกรณ์ใหม่ — คาดหวังรหัส 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "DJI Osmo Pocket 3",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 650,
+  "year": 2567
+}
+
+### 6. แก้ไขสถานะอุปกรณ์รหัส 2 — คาดหวังรหัส 200
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{
+  "status": "available"
+}
+
+### 7. ลบอุปกรณ์รหัส 11 — คาดหวังรหัส 204
+DELETE {{host}}/equipments/11
+
+### 8. [ข้อมูลผิด 1] ส่ง type นอกรายการที่กำหนด — คาดหวังรหัส 400
+GET {{host}}/equipments?type=drone
+
+### 9. [ข้อมูลผิด 2] ส่ง year นอกช่วง 2550-2569 — คาดหวังรหัส 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Old Camera",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2540
+}
+
+### 10. [ข้อมูลผิด 3] เรียกดูอุปกรณ์รหัสที่ไม่มีในระบบ — คาดหวังรหัส 404
+GET {{host}}/equipments/99
