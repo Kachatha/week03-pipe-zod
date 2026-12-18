@@ -1,15 +1,15 @@
 @host = http://localhost:3000/v1
- 
-### อ่านรายการหน้าแรก หน้าละ 3 รายการ
+
+### 1. อ่านรายการหน้าแรก หน้าละ 3 รายการ — คาดหวัง 200
 GET {{host}}/books?page=1&limit=3
- 
-### ค้นหาจากคำสำคัญ
+
+### 2. ค้นหาจากคำสำคัญ — คาดหวัง 200
 GET {{host}}/books/search?q=ฐานข้อมูล
- 
-### สร้างรายการใหม่ ต้องได้รหัส 201
+
+### 3. สร้างรายการใหม่ — คาดหวัง 201 (ได้ id: 11)
 POST {{host}}/books
 Content-Type: application/json
- 
+
 {
   "title": "วิศวกรรมซอฟต์แวร์",
   "author": "สิรินทร์ ใจงาม",
@@ -17,15 +17,68 @@ Content-Type: application/json
   "price": 440,
   "year": 2567
 }
- 
-### แก้ราคาหนังสือเล่มที่ 3 ต้องได้รหัส 200
+
+### 4. แก้ราคาหนังสือเล่มที่ 3 — คาดหวัง 200
 PATCH {{host}}/books/3
 Content-Type: application/json
- 
+
 { "price": 350 }
- 
-### ลบหนังสือเล่มที่ 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+
+### 5. ลบหนังสือเล่มที่ 11 — คาดหวัง 204 และไม่มีส่วนเนื้อหา
 DELETE {{host}}/books/11
- 
-### กรณีไม่พบรายการ ต้องได้รหัส 404
+
+### 6. กรณีไม่พบรายการ — คาดหวัง 404
 GET {{host}}/books/99
+
+### 7.  page เป็น 0 — คาดหวัง 400 (errors ระบุ field: "page")
+GET {{host}}/books?page=0
+
+### 8.  limit เกิน 50 — คาดหวัง 400 (errors ระบุ field: "limit")
+GET {{host}}/books?limit=100
+
+### 9.  category นอกรายการ — คาดหวัง 400 (errors ระบุ field: "category")
+GET {{host}}/books?category=unknown
+
+### 10.  คำค้นว่างหลัง trim() — คาดหวัง 400
+GET {{host}}/books/search?q=
+
+### 11.  POST ไม่ส่ง title และ price ติดลบ — คาดหวัง 400 (errors 2 รายการ)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": -50,
+  "year": 2567
+}
+
+### 12.  POST แอบส่ง id: 1 พร้อมข้อมูลครบ — คาดหวัง 201 (id: 1 ถูกตัดทิ้ง ได้เลขรันใหม่)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือทดสอบตัดฟิลด์เกิน",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 300,
+  "year": 2567
+}
+
+### 13.  PATCH ส่ง Body ว่าง — คาดหวัง 400 (ต้องระบุอย่างน้อย 1 เขตข้อมูล)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 14.  PATCH แอบส่ง id: 99 — คาดหวัง 400 (errors 2 รายการ)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 15.  ส่ง id เป็นตัวอักษร — คาดหวัง 400 (มาจาก ParseIntPipe จึงไม่มีอาเรย์ errors)
+GET {{host}}/books/abc

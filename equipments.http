@@ -1,22 +1,23 @@
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการอุปกรณ์ทั้งหมด (แบ่งหน้า) — คาดหวังรหัส 200
+### 1. อ่านรายการอุปกรณ์ทั้งหมด (แบ่งหน้า) — คาดหวัง 200
 GET {{host}}/equipments?page=1&limit=4
 
-### 2. กรองอุปกรณ์ตาม type และ status พร้อมกัน — คาดหวังรหัส 200
+### 2. กรองตาม type และ status พร้อมกัน — คาดหวัง 200 (ได้รหัส 6 และ 10)
 GET {{host}}/equipments?type=laptop&status=available
 
-### 3. ค้นหาอุปกรณ์จากชื่อ (ไม่แยกตัวพิมพ์เล็ก-ใหญ่) — คาดหวังรหัส 200
+### 3. ค้นหาจากชื่ออุปกรณ์ — คาดหวัง 200
 GET {{host}}/equipments/search?q=sensor
 
-### 4. อ่านข้อมูลอุปกรณ์รายตัว (รหัส 1) — คาดหวังรหัส 200
+### 4. อ่านข้อมูลอุปกรณ์รายตัว (รหัส 1) — คาดหวัง 200
 GET {{host}}/equipments/1
 
-### 5. เพิ่มอุปกรณ์ใหม่ — คาดหวังรหัส 201
+### 5. เพิ่มอุปกรณ์ใหม่ (แอบส่ง id: 1) — คาดหวัง 201 (id: 1 ถูกตัดทิ้ง ได้ id: 11)
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
+  "id": 1,
   "name": "DJI Osmo Pocket 3",
   "type": "camera",
   "status": "available",
@@ -24,7 +25,7 @@ Content-Type: application/json
   "year": 2567
 }
 
-### 6. แก้ไขสถานะอุปกรณ์รหัส 2 — คาดหวังรหัส 200
+### 6. แก้ไขสถานะอุปกรณ์รหัส 2 — คาดหวัง 200
 PATCH {{host}}/equipments/2
 Content-Type: application/json
 
@@ -32,13 +33,34 @@ Content-Type: application/json
   "status": "available"
 }
 
-### 7. ลบอุปกรณ์รหัส 11 — คาดหวังรหัส 204
+### 7. ลบอุปกรณ์รหัส 11 — คาดหวัง 204 (ไม่มี Body)
 DELETE {{host}}/equipments/11
 
-### 8. [ข้อมูลผิด 1] ส่ง type นอกรายการที่กำหนด — คาดหวังรหัส 400
+### 8. ผิด 1 ส่ง type นอกรายการ — คาดหวัง 400 (errors ระบุ field: "type")
 GET {{host}}/equipments?type=drone
 
-### 9. [ข้อมูลผิด 2] ส่ง year นอกช่วง 2550-2569 — คาดหวังรหัส 400
+### 9. ผิด 2 ส่ง status นอกรายการ — คาดหวัง 400 (errors ระบุ field: "status")
+GET {{host}}/equipments?status=lost
+
+### 10. ผิด 3 ส่ง page=0 — คาดหวัง 400 (errors ระบุ field: "page")
+GET {{host}}/equipments?page=0
+
+### 11. ผิด 4 คำค้นว่าง — คาดหวัง 400 (errors ระบุ field: "q")
+GET {{host}}/equipments/search?q=
+
+### 12. ผิด 5 status เป็น repair แต่ pricePerDay ไม่เป็น 0 — คาดหวัง 400 (field: "pricePerDay")
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Broken Drone",
+  "type": "camera",
+  "status": "repair",
+  "pricePerDay": 500,
+  "year": 2567
+}
+
+### 13. ผิด 6 pricePerDay เกิน 5000 และ year นอกช่วง — คาดหวัง 400 (errors 2 รายการ)
 POST {{host}}/equipments
 Content-Type: application/json
 
@@ -46,9 +68,26 @@ Content-Type: application/json
   "name": "Old Camera",
   "type": "camera",
   "status": "available",
-  "pricePerDay": 200,
+  "pricePerDay": 5001,
   "year": 2540
 }
 
-### 10. [ข้อมูลผิด 3] เรียกดูอุปกรณ์รหัสที่ไม่มีในระบบ — คาดหวังรหัส 404
+### 14. ผิด 7 PATCH ส่ง Body ว่าง — คาดหวัง 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 15. ผิด 8 PATCH แอบส่ง id: 99 — คาดหวัง 400 (errors 2 รายการ)
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 16. ผิด 9 id เป็นตัวอักษร — คาดหวัง 400 (มาจาก ParseIntPipe ไม่มีอาเรย์ errors)
+GET {{host}}/equipments/abc
+
+### 17. หาอุปกรณ์รหัสที่ไม่มีในระบบ — คาดหวัง 404
 GET {{host}}/equipments/99

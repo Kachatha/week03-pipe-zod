@@ -1,22 +1,26 @@
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการอาหารทั้งหมด (แบ่งหน้า) — คาดหวังรหัส 200
+### 1. อ่านรายการอาหารทั้งหมด (แบ่งหน้า) — คาดหวัง 200
 GET {{host}}/menus?page=1&limit=4
 
-### 2. กรองตามร้านค้าและราคาสูงสุดพร้อมกัน — คาดหวังรหัส 200
-GET {{host}}/menus?shop=เจ๊นกเส้นเล็ก&maxPrice=45
+### 2. กรองตาม category และ maxPrice พร้อมกัน — คาดหวัง 200 (ได้รหัส 1 และ 7)
+GET {{host}}/menus?category=rice&maxPrice=50
 
-### 3. ค้นหาจากชื่ออาหารและชื่อร้าน — คาดหวังรหัส 200
+### 3. กรอง maxPrice=0 — คาดหวัง 200 (data: [], total: 0)
+GET {{host}}/menus?maxPrice=0
+
+### 4. ค้นหาจากชื่ออาหารและชื่อร้าน — คาดหวัง 200
 GET {{host}}/menus/search?q=ป้าแจ๋ว
 
-### 4. อ่านข้อมูลอาหารรายรายการ (รหัส 1) — คาดหวังรหัส 200
+### 5. อ่านข้อมูลอาหารรายรายการ (รหัส 1) — คาดหวัง 200
 GET {{host}}/menus/1
 
-### 5. เพิ่มเมนูอาหารใหม่ — คาดหวังรหัส 201
+### 6. เพิ่มเมนูอาหารใหม่ (แอบส่ง id: 1) — คาดหวัง 201 (id: 1 ถูกตัดทิ้ง ได้ id: 11)
 POST {{host}}/menus
 Content-Type: application/json
 
 {
+  "id": 1,
   "name": "ผัดไทยกุ้งสด",
   "shop": "ครัวป้าแจ๋ว",
   "category": "noodle",
@@ -24,7 +28,7 @@ Content-Type: application/json
   "spicyLevel": 1
 }
 
-### 6. แก้ไขราคาและระดับความเผ็ดของเมนูรหัส 1 — คาดหวังรหัส 200
+### 7. แก้ไขราคาและระดับความเผ็ดของเมนูรหัส 1 — คาดหวัง 200
 PATCH {{host}}/menus/1
 Content-Type: application/json
 
@@ -33,13 +37,34 @@ Content-Type: application/json
   "spicyLevel": 4
 }
 
-### 7. ลบเมนูรหัส 11 — คาดหวังรหัส 204
+### 8. ลบเมนูรหัส 11 — คาดหวัง 204 (ไม่มี Body)
 DELETE {{host}}/menus/11
 
-### 8. [ข้อมูลผิด 1] ส่ง maxPrice ติดลบ — คาดหวังรหัส 400
+### 9. ผิด 1 ส่ง category นอกรายการ — คาดหวัง 400 (errors ระบุ field: "category")
+GET {{host}}/menus?category=snack
+
+### 10. ผิด 2 ส่ง maxPrice ติดลบ — คาดหวัง 400 (errors ระบุ field: "maxPrice")
 GET {{host}}/menus?maxPrice=-10
 
-### 9. [ข้อมูลผิด 2] ส่ง spicyLevel เกิน 5 — คาดหวังรหัส 400
+### 11. ผิด 3 ส่ง page=0 — คาดหวัง 400 (errors ระบุ field: "page")
+GET {{host}}/menus?page=0
+
+### 12. ผิด 4 คำค้นว่าง — คาดหวัง 400 (errors ระบุ field: "q")
+GET {{host}}/menus/search?q=
+
+### 13. ผิด 5  เครื่องดื่มแต่ spicyLevel > 0 — คาดหวัง 400 (field: "spicyLevel")
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชามะนาวพริกเผ็ด",
+  "shop": "น้ำปั่นหน้ามอ",
+  "category": "drink",
+  "price": 30,
+  "spicyLevel": 2
+}
+
+### 14. ผิด 6 price ต่ำกว่า 10 และ spicyLevel เกิน 5 — คาดหวัง 400 (errors 2 รายการ)
 POST {{host}}/menus
 Content-Type: application/json
 
@@ -47,9 +72,26 @@ Content-Type: application/json
   "name": "พริกนรก",
   "shop": "ครัวป้าแจ๋ว",
   "category": "rice",
-  "price": 50,
-  "spicyLevel": 10
+  "price": 5,
+  "spicyLevel": 6
 }
 
-### 10. [ข้อมูลผิด 3] ค้นหาเมนูรหัสที่ไม่มีในระบบ — คาดหวังรหัส 404
+### 15. ผิด 7 PATCH ส่ง Body ว่าง — คาดหวัง 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### 16. ผิด 8 PATCH แอบส่ง id: 99 — คาดหวัง 400 (errors 2 รายการ)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 17. ผิด 9 id เป็นตัวอักษร — คาดหวัง 400 (มาจาก ParseIntPipe ไม่มีอาเรย์ errors)
+GET {{host}}/menus/abc
+
+### 18. หาเมนูรหัสที่ไม่มีในระบบ — คาดหวัง 404
 GET {{host}}/menus/99

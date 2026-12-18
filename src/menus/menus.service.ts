@@ -7,14 +7,14 @@ export class MenusService {
   private nextId = 11;
 
   findAll(
-    shop: string | undefined,
+    category: string | undefined,
     maxPrice: number | undefined,
     page: number,
     limit: number,
   ) {
     let filtered = this.items;
-    if (shop) {
-      filtered = filtered.filter((m) => m.shop === shop);
+    if (category) {
+      filtered = filtered.filter((m) => m.category === category);
     }
     if (maxPrice !== undefined) {
       filtered = filtered.filter((m) => m.price <= maxPrice);
@@ -34,10 +34,9 @@ export class MenusService {
 
   search(keyword: string) {
     const k = keyword.toLowerCase();
-    return this.items.filter((m) => {
-      const text = `${m.name} ${m.shop}`.toLowerCase();
-      return text.includes(k);
-    });
+    return this.items.filter((m) =>
+      `${m.name} ${m.shop}`.toLowerCase().includes(k),
+    );
   }
 
   findOne(id: number): Menu {
